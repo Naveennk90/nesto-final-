@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nesto: Connecting Compassion with Action</title>
+<meta name="description" content="Nesto prototype: report a person in need, get matched with a verified NGO and track the case until it is resolved.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Source+Sans+3:wght@400;600&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0E0F12;--s1:#17181C;--s2:#212329;--line:#383B43;--tx:#F3F0EB;--mu:#A2A5AD;--or:#D4501B;--or2:#F06A33;--ok:#58D6B4;--red:#FF8A80}
+*{box-sizing:border-box}
+body{margin:0;font:17px/1.55 'Source Sans 3',system-ui,sans-serif;color:var(--tx);background:radial-gradient(900px 420px at 80% -10%,#2a1a14 0,transparent 70%),var(--bg);min-height:100vh}
+h1,h2,h3{font-family:'Bricolage Grotesque',system-ui,sans-serif;line-height:1.1;margin:0;letter-spacing:-.01em}
+.wrap{max-width:900px;margin:0 auto;padding:0 20px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:16px}
+.brand b{font:700 28px 'Bricolage Grotesque',sans-serif}.brand span{display:block;color:var(--mu);font-size:14px}
+.tools{display:flex;gap:8px;align-items:center}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--or2);outline-offset:2px}
+.icon{width:44px;height:44px;border-radius:99px;border:1px solid var(--line);background:var(--s1);display:grid;place-items:center}
+.search{display:flex;align-items:center;width:44px;height:44px;border-radius:99px;border:1px solid var(--line);background:var(--s1);overflow:hidden;transition:width .38s cubic-bezier(.3,1.2,.4,1)}
+.search.open{width:min(240px,52vw)}
+.search button{width:42px;height:42px;flex:none;border:0;background:none;display:grid;place-items:center}
+.search input{flex:1;min-width:0;border:0;background:none;color:var(--tx);font:inherit;padding:0 12px 0 0;opacity:0;transition:opacity .2s}
+.search.open input{opacity:1}.search input::placeholder{color:var(--mu)}
+.menuwrap{position:relative}
+.menu{position:absolute;right:0;top:calc(100% + 8px);width:230px;background:var(--s2);border:1px solid var(--line);border-radius:16px;padding:6px;z-index:20;transform:scale(.3);opacity:0;transition:transform .3s cubic-bezier(.3,1.35,.5,1),opacity .15s}
+.menu.open{transform:none;opacity:1}
+.menu button{display:block;width:100%;text-align:left;background:none;border:0;padding:11px 12px;border-radius:10px}
+.menu button:hover{background:#2c2f37}
+nav{position:relative;display:inline-flex;margin:18px 0 0;padding:4px;background:var(--s1);border:1px solid var(--line);border-radius:99px}
+nav .pill{position:absolute;top:4px;bottom:4px;left:0;border-radius:99px;background:var(--or);transition:transform .4s cubic-bezier(.3,1.25,.4,1),width .4s cubic-bezier(.3,1.25,.4,1)}
+nav button{position:relative;z-index:1;background:none;border:0;padding:9px 16px;border-radius:99px;color:var(--mu);font-weight:600;transition:color .25s}
+nav button[aria-selected=true]{color:#fff}
+.note{margin:16px 0 0;color:#E8C99A;font-size:14.5px}
+main{padding:12px 0 70px}
+.hero{padding:34px 0 22px}
+.hero h1{font-size:clamp(34px,7vw,58px);max-width:15ch}
+.hl{font:italic 400 1.12em 'Instrument Serif',serif;color:var(--or2);background:rgba(212,80,27,.22);border-left:1px solid var(--or);border-right:1px solid var(--or);padding:0 .22em;margin-left:.05em}
+.hero p{color:var(--mu);max-width:52ch;margin:16px 0 24px}
+.card{background:linear-gradient(180deg,#1c1e23,#16171b);border:1px solid var(--line);border-radius:20px;padding:22px;margin-bottom:16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.06);transition:transform .25s ease-out;will-change:transform}
+label.l{display:block;font-weight:600;margin:16px 0 6px}
+input[type=text],input[type=email],input[type=password],select,textarea{width:100%;font:inherit;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#101114;color:var(--tx)}
+textarea{min-height:92px;resize:vertical}
+input[type=file]{color:var(--mu)}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.btn{font:600 16px 'Source Sans 3',sans-serif;border:0;border-radius:99px;padding:13px 22px;background:var(--or);color:#fff;position:relative;overflow:hidden}
+.btn.alt{background:none;border:1px solid var(--line)}.btn.alt:hover{border-color:var(--mu)}
+.mag{display:inline-block;transition:transform .2s ease-out;font-size:17px;padding:15px 28px}
+.hint{color:var(--mu);font-size:15px;margin:6px 0 0}
+.trow{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-top:18px}
+.trow b{display:block;font-weight:600}
+.tgl{flex:none;position:relative;width:62px;height:34px;border-radius:99px;border:2px solid #5a5e68;background:linear-gradient(#2a2c32,#1b1c20)}
+.tgl i{position:absolute;top:2px;left:2px;width:26px;height:26px;border-radius:99px;background:radial-gradient(circle at 35% 30%,#fff,#d9d9d9);box-shadow:0 2px 6px rgba(0,0,0,.5);transition:left .35s cubic-bezier(.3,1.6,.5,1),width .15s}
+.tgl[aria-checked=true]{background:var(--or);border-color:#8a8d95}
+.tgl[aria-checked=true] i{left:calc(100% - 30px)}
+.tgl:active i{width:38px}.tgl[aria-checked=true]:active i{left:calc(100% - 42px)}
+.tgl.pop i{animation:sq .45s ease-out}
+@keyframes sq{0%{transform:scale(1)}30%{transform:scale(1.3,.72)}60%{transform:scale(.88,1.14)}100%{transform:scale(1)}}
+.thumb{max-width:150px;max-height:150px;border-radius:12px;margin-top:10px;display:block}
+.hold{position:relative;width:100%;margin-top:22px;padding:17px;border-radius:99px;border:1px solid var(--or);background:#25140e;overflow:hidden;font:600 17px 'Source Sans 3',sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+.hold .fill{position:absolute;inset:0;width:calc(var(--p,0)*100%);background:var(--or)}
+.hold .lbl{position:relative}
+.hold.ok{background:var(--or);color:#fff}
+.err{color:var(--red);font-size:15px;margin:10px 0 0;min-height:1em}
+.ch{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+.tag{font-size:13.5px;font-weight:600;padding:3px 11px;border-radius:99px;background:rgba(88,214,180,.14);color:var(--ok)}
+.tag.w{background:rgba(240,106,51,.16);color:var(--or2)}.tag.n{background:rgba(255,138,128,.14);color:var(--red)}
+.steps{display:flex;margin:20px 0 6px;padding:0;list-style:none}
+.steps li{flex:1;text-align:center;font-size:13px;color:var(--mu);position:relative}
+.steps li::before{content:"";display:block;width:14px;height:14px;border-radius:50%;background:var(--bg);border:2px solid #555962;margin:0 auto 6px;position:relative;z-index:1}
+.steps li::after{content:"";position:absolute;top:6px;left:-50%;width:100%;height:2px;background:#555962}
+.steps li:first-child::after{display:none}
+.steps li.d{color:var(--tx);font-weight:600}.steps li.d::before{background:var(--or);border-color:var(--or)}.steps li.d::after{background:var(--or)}
+.log{margin:10px 0 0;padding-left:18px;color:var(--mu);font-size:15px}
+.empty{color:var(--mu)}
+.heart{display:inline-flex;align-items:center;gap:8px;margin-top:14px;background:none;border:0;padding:4px 0;color:var(--mu)}
+.heart.on{color:var(--tx)}
+.heart .ol{fill:none;stroke:var(--or2);stroke-width:1.8}
+.heart .lq{transform:translateY(32px);transition:transform 1.1s cubic-bezier(.2,.8,.2,1)}
+.heart.on .lq{transform:translateY(0)}
+.heart .wv{fill:var(--or);animation:wave 1.6s linear infinite}
+@keyframes wave{to{transform:translateX(-32px)}}
+.prog .bar{position:absolute;inset:0;background:var(--or2);transform:scaleX(0);transform-origin:left}
+.prog .lbl{position:relative}
+.prog.running{background:#3a2218;pointer-events:none}
+.prog.running .bar{transform:scaleX(1);transition:transform .9s linear}
+.prog.fin{background:var(--ok);color:#06241c}.prog.fin .bar{opacity:0}
+.sk i{display:block;height:16px;border-radius:8px;margin:12px 0;background:linear-gradient(90deg,#24262c 25%,#33363e 50%,#24262c 75%);background-size:200% 100%;animation:sh 1.2s linear infinite}
+.sk i:first-child{width:45%;height:22px}.sk i:nth-child(3){width:70%}
+@keyframes sh{to{background-position:-200% 0}}
+.in{animation:fi .4s ease-out}@keyframes fi{from{opacity:0;transform:translateY(6px)}}
+#how ol{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:12px 0 0}
+#how li{padding:6px 14px;border:1px solid var(--line);border-radius:99px;color:var(--mu);font-size:15px}
+a{color:var(--or2)}
+@media (max-width:560px){.steps li{font-size:11px}nav button{padding:9px 11px;font-size:15px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01ms!important}}
+#cam{position:fixed;inset:0;background:#000;z-index:50;display:flex;flex-direction:column}
+#vid{flex:1;min-height:0;width:100%;object-fit:cover}
+.camb{display:flex;justify-content:space-between;align-items:center;padding:18px 22px calc(18px + env(safe-area-inset-bottom))}
+.shut{width:74px;height:74px;border-radius:50%;border:4px solid #fff;background:var(--or);box-shadow:inset 0 0 0 4px #000}
+.shut:active{transform:scale(.92)}
+.camb .sp{width:90px}
+dialog{background:var(--s2);color:var(--tx);border:1px solid var(--line);border-radius:20px;padding:24px;max-width:430px;width:calc(100% - 32px)}
+dialog::backdrop{background:rgba(0,0,0,.65)}
+.fr{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:6px}.fr label{display:flex;gap:6px;align-items:center;font-size:15px}
+.lk{background:none;border:0;color:var(--or2);text-decoration:underline;padding:0;font-size:15px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><clipPath id="hc"><path d="M16 28C6 20 2 14 2 9C2 5 5 2 9 2C12 2 15 4 16 7C17 4 20 2 23 2C27 2 30 5 30 9C30 14 26 20 16 28Z"/></clipPath></defs></svg>
+<header><div class="wrap">
+  <div class="bar">
+    <div class="brand"><b>Nesto</b><span>Connecting Compassion with Action</span></div>
+    <div class="tools">
+      <div class="search" id="search"><button id="sbtn" aria-label="Search your cases"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button><input id="sq" type="text" placeholder="Search your cases" aria-label="Search your cases"></div>
+      <div class="menuwrap" id="mw"><button class="icon" id="mbtn" aria-haspopup="menu" aria-expanded="false" aria-label="Menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
+        <div class="menu" id="menu" role="menu" hidden>
+          <button role="menuitem" data-m="sample">Fill a sample report</button>
+          <button role="menuitem" data-m="how">How Nesto works</button>
+          <button role="menuitem" data-m="acct" id="macct">Sign in</button>
+          <button role="menuitem" data-m="reset" id="mreset">Reset demo data</button>
+        </div></div>
+    </div>
+  </div>
+  <nav id="nav" role="tablist" aria-label="Nesto sections"><span class="pill" id="pill"></span>
+    <button role="tab" aria-selected="true" data-v="report">Report</button>
+    <button role="tab" aria-selected="false" data-v="track">Track</button>
+    <button role="tab" aria-selected="false" data-v="ngo">NGO desk</button>
+    <button role="tab" aria-selected="false" data-v="admin" hidden>Admin</button>
+  </nav>
+  <p class="note" id="note"></p>
+</div></header>
+<main><div class="wrap">
+
+<section id="report">
+  <div class="hero">
+    <h1>Help reaches them when you <span class="hl">report.</span></h1>
+    <p>Someone just walked past a person who needs food, a bed or care. You do not need to know which NGO to call. Tell us what you saw and where, and a verified organisation takes it from there.</p>
+    <button class="btn mag" id="cta">Report someone in need</button>
+  </div>
+  <div class="card" id="form">
+    <h2>What did you see?</h2>
+    <p class="hint">In an emergency, call 112 first.</p>
+    <label class="l" for="cat">Kind of help needed</label>
+    <select id="cat"><option>Food</option><option>Shelter</option><option>Medical</option><option>Elderly care</option><option>Child care</option></select>
+    <label class="l" for="photo">Photo of the person (optional)</label>
+    <div class="row"><button class="btn" id="takep" type="button">Take photo</button><button class="btn alt" id="gal" type="button">Choose from gallery</button></div>
+    <input id="photo" type="file" accept="image/*" hidden>
+    <img id="prev" class="thumb" alt="" hidden>
+    <p class="hint" id="aistat" role="status">The photo is read on your device to draft the description.</p>
+    <label class="l" for="desc">Describe the situation</label>
+    <textarea id="desc" placeholder="Take a photo and Nesto drafts this for you, or write it yourself."></textarea>
+    <div class="trow"><div><b>The person agreed to the photo</b><span class="hint">Or the photo does not show their face.</span></div><button class="tgl" id="consent" role="switch" aria-checked="false" aria-label="The person agreed to the photo"><i></i></button></div>
+    <label class="l" for="loc">Where are they?</label>
+    <input id="loc" type="text" placeholder="Landmark or address">
+    <div class="trow"><div><b>Share my live location</b><span class="hint" id="geoout">So a team can find them faster.</span></div><button class="tgl" id="geo" role="switch" aria-checked="false" aria-label="Share my live location"><i></i></button></div>
+    <p class="err" id="err" role="alert"></p>
+    <button class="hold" id="hold" type="button" aria-label="Press and hold to send the report"><span class="fill"></span><span class="lbl" id="hl">Hold to send report</span></button>
+    <p class="hint" style="text-align:center">Holding for a moment keeps accidental reports away from NGOs.</p>
+  </div>
+</section>
+
+<section id="track" hidden><h2 style="margin:18px 0 14px">Your reports</h2><div id="tracklist"></div></section>
+
+<section id="ngo" hidden>
+  <div class="card"><h2>NGO desk</h2>
+    <div id="whoRow"><label class="l" for="who">Signed in as (demo)</label><select id="who"></select></div>
+    <p class="hint" id="whoinfo"></p></div>
+  <div id="inbox"></div>
+</section>
+
+<section id="admin" hidden><h2 style="margin:18px 0 14px">Admin</h2><div id="adminlist"></div></section>
+
+<div class="card" id="how"><h3>How Nesto works</h3>
+  <ol><li>Identify</li><li>Report</li><li>Connect</li><li>Accept</li><li>Respond</li><li>Track</li><li>Resolve</li></ol></div>
+</div></main>
+
+<dialog id="acct"><div>
+  <h2 id="at">Sign in</h2><p class="hint" id="am"></p>
+  <label class="l" for="em">Email</label><input id="em" type="email" autocomplete="email">
+  <label class="l" for="pw">Password</label><input id="pw" type="password" autocomplete="current-password">
+  <div id="sup" hidden>
+    <label class="l" for="nm">Your name</label><input id="nm" type="text">
+    <label class="l" for="rl">I am joining as</label>
+    <select id="rl"><option value="citizen">A citizen who reports people in need</option><option value="ngo">An NGO or support organisation</option></select>
+    <div id="ngof" hidden>
+      <label class="l" for="on">Organisation name</label><input id="on" type="text">
+      <label class="l" for="oc">City</label><input id="oc" type="text">
+      <label class="l" for="orn">Registration number (12A, 80G or NGO Darpan ID)</label><input id="orn" type="text">
+      <label class="l">Help you provide</label><div class="fr" id="ocats"></div>
+    </div>
+  </div>
+  <p class="err" id="ae" role="alert"></p>
+  <div class="row" style="margin-top:14px"><button class="btn" id="as" type="button">Sign in</button><button class="btn alt" id="ax" type="button">Cancel</button></div>
+  <p class="hint"><button class="lk" id="asw" type="button">Create an account</button> &nbsp; <button class="lk" id="ag" type="button">Continue as guest</button></p>
+</div></dialog>
+<div id="cam" hidden role="dialog" aria-label="Take a photo"><video id="vid" playsinline autoplay muted></video>
+  <div class="camb"><button class="btn alt" id="camx" type="button">Cancel</button><button class="shut" id="shut" type="button" aria-label="Take photo"></button><span class="sp"></span></div></div>
+<script>
+(function(){
+const DEMO=[{id:'n1',name:'Demo Shelter Trust',does:['Shelter','Food']},{id:'n2',name:'Demo Care Foundation',does:['Medical','Elderly care']},{id:'n3',name:'Demo Child Aid',does:['Child care','Food']},{id:'n4',name:'Demo Elder Home',does:['Elderly care','Shelter']}];
+const CATS=['Food','Shelter','Medical','Elderly care','Child care'];
+/* Paste your Firebase web app settings here to go live (see README). Leave apiKey empty for demo mode. */
+const FBCFG={apiKey:'',authDomain:'',projectId:'',appId:''};
+const LIVE=!!FBCFG.apiKey;
+const STEPS=['Submitted','NGO notified','Accepted','Dispatched','Resolved'];
+const KEY='nesto_cases_v3',RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let ngos=LIVE?[]:DEMO.slice(),user=null,profile=null,myNgo=null,pending=[],unsubs=[],fb=null,holdUntil=0,signup=false;
+let cases=[],thumb='',coords=null,q='',cur='report',locDenied=false,auto=false,catTouched=false;
+const AI_ENDPOINT='';
+const $=i=>document.getElementById(i);
+const load=()=>{try{cases=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){cases=[]}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(cases))}catch(e){}};
+const esc=s=>{const d=document.createElement('div');d.textContent=s;return d.innerHTML};
+const now=()=>new Date().toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const log=(c,t)=>c.log.push(t+' ('+now()+')');
+const matches=cat=>ngos.filter(n=>(n.does||[]).includes(cat));
+const HP='M16 28C6 20 2 14 2 9C2 5 5 2 9 2C12 2 15 4 16 7C17 4 20 2 23 2C27 2 30 5 30 9C30 14 26 20 16 28Z';
+
+/* 04 tab pill glide */
+function movePill(){const b=document.querySelector('#nav [aria-selected=true]');$('pill').style.width=b.offsetWidth+'px';$('pill').style.transform='translateX('+b.offsetLeft+'px)'}
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
+function show(v){cur=v;['report','track','ngo','admin'].forEach(s=>$(s).hidden=s!==v);
+  document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));movePill();
+  if(v==='report'&&!coords&&!locDenied)getLoc();
+  if(v==='track')withSk($('tracklist'),renderTrack);if(v==='ngo')withSk($('inbox'),renderInbox);if(v==='admin')withSk($('adminlist'),renderAdmin)}
+
+/* 05 skeleton handoff */
+function withSk(el,fn){if(RM){fn();return}
+  el.innerHTML='<div class="card sk"><i></i><i></i><i></i></div><div class="card sk"><i></i><i></i><i></i></div>';
+  setTimeout(()=>{fn();el.classList.remove('in');void el.offsetWidth;el.classList.add('in')},520)}
+
+/* 01 toggle squash */
+document.querySelectorAll('.tgl').forEach(t=>t.onclick=()=>{
+  const on=t.getAttribute('aria-checked')!=='true';t.setAttribute('aria-checked',on);
+  t.classList.remove('pop');void t.offsetWidth;t.classList.add('pop');
+  if(t.id==='geo')on?(locDenied=false,getLoc()):(coords=null,$('geoout').textContent='So a team can find them faster.')});
+function getLoc(){
+  if(!navigator.geolocation){locDenied=true;$('geoout').textContent='Location is not available here. Type a landmark instead.';return}
+  $('geoout').textContent='Finding your location...';$('geo').setAttribute('aria-checked','true');
+  navigator.geolocation.getCurrentPosition(async p=>{
+    coords={lat:p.coords.latitude,lng:p.coords.longitude};
+    $('geoout').textContent='Location captured automatically (within about '+Math.round(p.coords.accuracy)+' m).';
+    const L=$('loc');if(L.value.trim()&&!L.dataset.auto)return;
+    try{const r=await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&lat='+coords.lat+'&lon='+coords.lng);
+      const j=await r.json();if(j.display_name){L.value=j.display_name;L.dataset.auto='1'}}catch(e){}
+  },()=>{locDenied=true;coords=null;$('geo').setAttribute('aria-checked','false');
+    $('geoout').textContent='Location is off. Allow it in your browser, or type a landmark.'},{enableHighAccuracy:true,timeout:12000})}
+
+$('desc').addEventListener('input',()=>{auto=false});
+$('cat').addEventListener('change',()=>{catTouched=true});
+$('loc').addEventListener('input',()=>{delete $('loc').dataset.auto});
+$('gal').onclick=()=>$('photo').click();
+$('photo').onchange=e=>{const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>useImage(im,im.naturalWidth,im.naturalHeight);im.src=r.result};r.readAsDataURL(f)};
+let stream=null;
+async function openCam(){
+  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
+    $('vid').srcObject=stream;$('cam').hidden=false}
+  catch(e){$('aistat').textContent='The camera is not available. Choose a photo from your gallery instead.';$('photo').click()}}
+function closeCam(){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$('cam').hidden=true}
+$('takep').onclick=openCam;$('camx').onclick=closeCam;
+$('shut').onclick=()=>{const v=$('vid');if(!v.videoWidth)return;
+  const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);
+  closeCam();useImage(c,c.width,c.height)};
+function useImage(src,w,h){
+  const k=Math.min(1,640/Math.max(w,h)),big=document.createElement('canvas');big.width=w*k;big.height=h*k;big.getContext('2d').drawImage(src,0,0,big.width,big.height);
+  const t=Math.min(1,240/Math.max(big.width,big.height)),sm=document.createElement('canvas');sm.width=big.width*t;sm.height=big.height*t;sm.getContext('2d').drawImage(big,0,0,sm.width,sm.height);
+  thumb=sm.toDataURL('image/jpeg',.6);$('prev').src=thumb;$('prev').hidden=false;
+  if(!locDenied)getLoc();
+  describe(big)}
+const addScript=src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)});
+let tfp=null;
+function getModel(){if(!tfp)tfp=(async()=>{
+  await addScript('https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js');
+  await addScript('https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js');
+  return cocoSsd.load()})();return tfp}
+const NAMES={backpack:'a backpack',handbag:'a bag',suitcase:'luggage',bench:'a bench',bed:'a bed',couch:'a couch',chair:'a chair',bottle:'a bottle',cup:'a cup',bowl:'a bowl',umbrella:'an umbrella',bicycle:'a bicycle'};
+function fromDetections(p){
+  const n=p.filter(x=>x.class==='person').length,items=[...new Set(p.map(x=>NAMES[x.class]).filter(Boolean))];
+  let t=n?(n===1?'One person is visible in the photo':n+' people are visible in the photo'):'No person was clearly detected in the photo';
+  if(items.length)t+=', near '+items.join(', ');
+  t+='. Please add where they are, how they seem to be doing and what help they need.';
+  return{text:t,cat:n&&p.some(x=>['bench','bed','couch'].includes(x.class))?'Shelter':''}}
+async function describe(cv){
+  const st=$('aistat');st.textContent='Reading the photo...';let text='',cat='';
+  if(AI_ENDPOINT){try{const r=await fetch(AI_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image:cv.toDataURL('image/jpeg',.7).split(',')[1]})});
+    const j=await r.json();text=j.description||'';cat=j.category||''}catch(e){}}
+  if(!text){try{const m=await getModel();({text,cat}=fromDetections((await m.detect(cv)).filter(x=>x.score>.5)))}
+    catch(e){tfp=null;st.textContent='Could not read the photo here. Please describe what you see.';return}}
+  const d=$('desc');if(!d.value.trim()||auto){d.value=text;auto=true}
+  if(cat&&!catTouched&&[...$('cat').options].some(o=>o.value===cat))$('cat').value=cat;
+  st.textContent='Drafted from the photo. Please check it and fix anything that is wrong.'}
+
+function sample(){$('cat').value='Shelter';$('desc').value='An elderly man is sleeping outside the bus stand with no blanket. He says he has no family nearby.';$('loc').value='Near the bus stand, Hassan'}
+function send(){
+  const d=$('desc').value.trim(),l=$('loc').value.trim(),err=$('err');
+  if(!d){err.textContent='Describe what you saw so an NGO can decide how to help.';return false}
+  if(!l&&!coords){err.textContent='Add a landmark or share your location so a team can find the person.';return false}
+  if(thumb&&$('consent').getAttribute('aria-checked')!=='true'){err.textContent='Confirm the person agreed to the photo, or remove the photo.';return false}
+  if(LIVE&&!user){openAcct('Sign in, or continue as a guest, so NGOs can reach you about this report.');return false}
+  const m=matches($('cat').value);
+  const c={ref:'NST-'+String(Date.now()).slice(-6),cat:$('cat').value,desc:d,loc:l||'Shared location',coords,thumb,status:0,ngo:null,ngoUid:null,declined:[],unable:false,log:[],likes:[],matched:m.map(n=>n.id),reporter:user?user.uid:'demo',createdAt:Date.now()};
+  log(c,'Report submitted');
+  if(m.length){c.status=1;log(c,'Notified '+m.length+' matched NGO'+(m.length>1?'s':''))}else{c.unable=true;log(c,'No verified NGO for this kind of help yet')}
+  DB.add(c);err.textContent='';
+  setTimeout(()=>{$('desc').value='';$('loc').value='';$('photo').value='';$('prev').hidden=true;thumb='';coords=null;auto=false;catTouched=false;$('aistat').textContent='The photo is read on your device to draft the description.';
+    ['consent','geo'].forEach(i=>$(i).setAttribute('aria-checked','false'));$('geoout').textContent='So a team can find them faster.';show('track')},900);
+  return true}
+
+/* 02 hold to confirm */
+const hold=$('hold');let hs=0,hr=0,done=false;
+function hstep(t){const p=Math.min(1,(t-hs)/1100);hold.style.setProperty('--p',p);
+  if(p<1){hr=requestAnimationFrame(hstep);return}
+  hr=0;if(send()){done=true;hold.classList.add('ok');$('hl').textContent='Sent. Thank you for caring.';setTimeout(hreset,1400)}else hreset()}
+function hstart(){if(done||hr)return;hs=performance.now();hr=requestAnimationFrame(hstep)}
+function hend(){if(done)return;cancelAnimationFrame(hr);hr=0;hold.style.setProperty('--p',0)}
+function hreset(){done=false;hr=0;hold.classList.remove('ok');hold.style.setProperty('--p',0);$('hl').textContent='Hold to send report'}
+hold.addEventListener('pointerdown',hstart);['pointerup','pointerleave','pointercancel'].forEach(ev=>hold.addEventListener(ev,hend));
+hold.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();hstart()}});
+hold.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter')hend()});
+
+/* 03 magnetic button */
+const mag=$('cta');
+addEventListener('pointermove',e=>{if(RM||e.pointerType==='touch'||!mag.offsetParent)return;
+  const r=mag.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);
+  mag.style.transform=Math.hypot(dx,dy)<120?'translate('+dx*.3+'px,'+dy*.3+'px)':''});
+mag.onclick=()=>{$('form').scrollIntoView({behavior:RM?'auto':'smooth',block:'start'});setTimeout(()=>$('desc').focus({preventScroll:true}),400)};
+
+/* 07 origin-aware menu */
+const mbtn=$('mbtn'),menu=$('menu');
+function setMenu(o){
+  if(o){menu.hidden=false;const t=mbtn.getBoundingClientRect(),w=$('mw').getBoundingClientRect();
+    menu.style.transformOrigin=(t.left+t.width/2-w.left-menu.offsetLeft)+'px '+(t.top+t.height/2-w.top-menu.offsetTop)+'px';
+    requestAnimationFrame(()=>menu.classList.add('open'))}
+  else{menu.classList.remove('open');setTimeout(()=>{if(!menu.classList.contains('open'))menu.hidden=true},200)}
+  mbtn.setAttribute('aria-expanded',o)}
+mbtn.onclick=e=>{e.stopPropagation();setMenu(menu.hidden||!menu.classList.contains('open'))};
+document.addEventListener('click',e=>{if(!menu.hidden&&!menu.contains(e.target))setMenu(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden)setMenu(false)});
+menu.onclick=e=>{const m=e.target.dataset.m;if(!m)return;setMenu(false);
+  if(m==='sample'){sample();show('report')}
+  if(m==='how')$('how').scrollIntoView({behavior:RM?'auto':'smooth'});
+  if(m==='acct'){user?fb.Au.signOut(fb.auth):openAcct()}
+  if(m==='reset'&&!LIVE){cases=[];save();show(cur)}};
+
+/* 08 search expand */
+const S=$('search'),sq=$('sq');
+$('sbtn').onclick=()=>{S.classList.add('open');sq.focus()};
+sq.addEventListener('input',()=>{q=sq.value.trim().toLowerCase();cur!=='track'?show('track'):renderTrack()});
+sq.addEventListener('blur',()=>{if(!sq.value)S.classList.remove('open')});
+sq.addEventListener('keydown',e=>{if(e.key==='Escape'){sq.value='';q='';sq.blur();S.classList.remove('open');if(cur==='track')renderTrack()}});
+
+const stepsHtml=c=>'<ol class="steps" aria-label="Case progress">'+STEPS.map((s,i)=>'<li'+(i<=c.status&&!c.unable?' class="d"':'')+'>'+s+'</li>').join('')+'</ol>';
+const heartHtml=c=>'<button class="heart'+(c.liked?' on':'')+'" data-h="'+c.id+'" aria-pressed="'+!!c.liked+'"><svg viewBox="0 0 32 30" width="34" height="32" aria-hidden="true"><g clip-path="url(#hc)"><g class="lq"><path class="wv" d="M-32 6Q-24 0 -16 6T0 6T16 6T32 6T48 6V40H-32Z"/></g></g><path class="ol" d="'+HP+'"/></svg><span>'+(c.liked?'You are standing with them':'Stand with this person')+'</span></button>';
+
+function renderTrack(){
+  const el=$('tracklist');
+  if(LIVE&&!user){el.innerHTML=gate('Sign in, or continue as a guest, to follow your reports.');return}
+  const list=cases.filter(c=>!q||(c.desc+c.cat+c.loc+c.id).toLowerCase().includes(q));
+  if(!list.length){el.innerHTML='<div class="card empty">'+(cases.length?'No reports match your search.':'No reports yet. When you report someone, you can follow what happens to them here.')+'</div>';return}
+  el.innerHTML=list.map(c=>{
+    const tag=c.unable?'<span class="tag n">Unable to assist</span>':'<span class="tag'+(c.status<2?' w':'')+'">'+STEPS[c.status]+'</span>';
+    const m=ngos.filter(n=>(c.matched||[]).includes(n.id)).map(n=>esc(n.name)).join(', ');
+    return '<div class="card tilt"><div class="ch"><h3>'+esc(c.cat)+' · '+(c.ref||c.id)+'</h3>'+tag+'</div><p style="margin:10px 0 0">'+esc(c.desc)+'</p>'+
+      '<p class="hint">'+esc(c.loc)+(c.ngo?' · Handled by '+esc(c.ngo):' · Matched: '+(m||'none'))+'</p>'+
+      (c.thumb?'<img class="thumb" alt="Photo submitted with the report" src="'+c.thumb+'">':'')+stepsHtml(c)+
+      '<ul class="log">'+c.log.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'+heartHtml(c)+'</div>'}).join('')}
+
+/* 10 liquid heart */
+$('tracklist').addEventListener('click',e=>{const b=e.target.closest('.heart');if(!b)return;
+  const c=cases.find(x=>x.id===b.dataset.h);if(!c)return;c.liked=!c.liked;holdUntil=Date.now()+1800;DB.like(c.id,c.liked);
+  b.classList.toggle('on',c.liked);b.setAttribute('aria-pressed',c.liked);b.querySelector('span').textContent=c.liked?'You are standing with them':'Stand with this person'});
+
+DEMO.forEach(n=>{const o=document.createElement('option');o.value=n.id;o.textContent=n.name;$('who').appendChild(o)});
+$('who').onchange=renderInbox;
+const me=()=>LIVE?(user&&myNgo?{id:user.uid,name:myNgo.name,does:myNgo.does||[]}:null):DEMO.find(n=>n.id===$('who').value);
+const gate=msg=>'<div class="card empty">'+msg+(user||!LIVE?'':'<p><button class="btn" data-sign>Sign in</button></p>')+'</div>';
+function renderInbox(){
+  const el=$('inbox');$('whoRow').hidden=LIVE;
+  if(LIVE){
+    if(!user||!profile||profile.role!=='ngo'){$('whoinfo').textContent='';el.innerHTML=gate('Sign in with an NGO account to see requests matched to your organisation.');return}
+    if(!myNgo||!myNgo.verified){$('whoinfo').textContent='';el.innerHTML=gate('Your organisation is waiting for verification by the Nesto team. Requests appear here as soon as it is verified.');return}
+  }
+  const n=me();$('whoinfo').textContent=(LIVE?n.name+' · ':'')+'Provides: '+n.does.join(', ');
+  const mine=cases.filter(c=>!c.unable&&(c.ngoUid?c.ngoUid===n.id:(c.matched||[]).includes(n.id)&&!c.declined.includes(n.id)));
+  if(!mine.length){el.innerHTML='<div class="card empty">No open requests for this organisation.</div>';return}
+  const pb=(a,id,t)=>'<button class="btn prog" data-a="'+a+'" data-id="'+id+'"><span class="bar"></span><span class="lbl">'+t+'</span></button>';
+  el.innerHTML=mine.map(c=>{
+    let b=c.ngo?(c.status===2?pb('dispatch',c.id,'Dispatch team'):c.status===3?pb('resolve',c.id,'Mark resolved'):'<span class="tag">Resolved</span>')
+      :pb('accept',c.id,'Accept')+'<button class="btn alt" data-a="decline" data-id="'+c.id+'">Decline</button>';
+    return '<div class="card tilt"><div class="ch"><h3>'+esc(c.cat)+' · '+(c.ref||c.id)+'</h3><span class="tag'+(c.status<2?' w':'')+'">'+STEPS[c.status]+'</span></div>'+
+      '<p style="margin:10px 0 0">'+esc(c.desc)+'</p><p class="hint">'+esc(c.loc)+(c.coords?' · <a target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat='+c.coords.lat+'&mlon='+c.coords.lng+'#map=17/'+c.coords.lat+'/'+c.coords.lng+'">Open map</a>':'')+'</p>'+
+      (c.thumb?'<img class="thumb" alt="Photo submitted with the report" src="'+c.thumb+'">':'')+'<div class="row" style="margin-top:14px">'+b+'</div></div>'}).join('')}
+
+async function act(id,a){const c=cases.find(x=>x.id===id),n=me();if(!c||!n)return;
+  const log=c.log.slice(),push=t=>log.push(t+' ('+now()+')');let p={};
+  if(a==='accept'){p={ngo:n.name,ngoUid:n.id,status:2};push(n.name+' accepted the request')}
+  if(a==='decline'){const d=[...c.declined,n.id];p={declined:d};push(n.name+' declined (not able to take this case)');
+    if((c.matched||[]).every(x=>d.includes(x))){p.unable=true;push('All matched NGOs declined')}}
+  if(a==='dispatch'){p={status:3};push(n.name+' dispatched a support team')}
+  if(a==='resolve'){p={status:4};push(n.name+' marked the case resolved')}
+  p.log=log;
+  try{
+    if(a==='accept'&&LIVE){const F=fb.F,r=F.doc(fb.db,'cases',id);
+      await F.runTransaction(fb.db,async t=>{const sn=await t.get(r);if(sn.data().ngoUid)throw new Error('taken');t.update(r,p)})}
+    else await DB.update(id,p)
+  }catch(e){$('whoinfo').textContent=e.message==='taken'?'Another NGO accepted this case first.':'Could not update the case. Check your connection.'}
+  refresh()}
+/* 06 button to progress */
+$('inbox').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;
+  if(b.dataset.a==='decline'){act(b.dataset.id,'decline');return}
+  if(b.classList.contains('running'))return;
+  const l=b.querySelector('.lbl'),ms=RM?0:900;b.classList.add('running');l.textContent='Working';
+  setTimeout(()=>{b.classList.add('fin');l.textContent='Done';setTimeout(()=>act(b.dataset.id,b.dataset.a),RM?0:380)},ms)});
+
+/* 09 velocity tilt */
+let lx=0,ly=0,lt;
+function tilt(e){const c=e.target.closest('.tilt');if(!c||RM||e.pointerType==='touch')return;
+  const vx=e.clientX-lx,vy=e.clientY-ly;lx=e.clientX;ly=e.clientY;
+  const ay=Math.max(-7,Math.min(7,vx*.7)),ax=Math.max(-5,Math.min(5,-vy*.5));
+  c.style.transform='perspective(900px) rotateY('+ay+'deg) rotateX('+ax+'deg)';
+  clearTimeout(lt);lt=setTimeout(()=>{c.style.transform=''},90)}
+$('tracklist').addEventListener('pointermove',tilt);$('inbox').addEventListener('pointermove',tilt);
+
+/* shared backend: Firebase (live) or this browser only (demo) */
+const uid=()=>user?user.uid:'demo';
+const mapCases=sn=>sn.docs.map(d=>{const c={...d.data(),id:d.id};c.liked=(c.likes||[]).includes(uid());return c}).sort((a,b)=>b.createdAt-a.createdAt);
+function refresh(){if(cur==='track'){if(Date.now()>holdUntil)renderTrack()}if(cur==='ngo')renderInbox();if(cur==='admin')renderAdmin()}
+const DB={
+  add(c){if(!LIVE){c.id=c.ref;cases.unshift(c);save();return}
+    return fb.F.addDoc(fb.F.collection(fb.db,'cases'),c).catch(()=>{$('err').textContent='The report could not be sent. Check your connection and send it again.'})},
+  update(id,p){if(!LIVE){Object.assign(cases.find(x=>x.id===id),p);save();refresh();return}return fb.F.updateDoc(fb.F.doc(fb.db,'cases',id),p)},
+  like(id,on){if(!LIVE){const c=cases.find(x=>x.id===id);c.likes=on?['demo']:[];save();return}
+    return fb.F.updateDoc(fb.F.doc(fb.db,'cases',id),{likes:on?fb.F.arrayUnion(uid()):fb.F.arrayRemove(uid())})}
+};
+async function initFB(){
+  const base='https://www.gstatic.com/firebasejs/10.12.2/';
+  const [A,Au,F]=await Promise.all(['firebase-app.js','firebase-auth.js','firebase-firestore.js'].map(f=>import(base+f)));
+  const app=A.initializeApp(FBCFG);fb={Au,F,auth:Au.getAuth(app),db:F.getFirestore(app)};
+  Au.onAuthStateChanged(fb.auth,onAuth)}
+async function onAuth(u){
+  unsubs.forEach(f=>f());unsubs=[];user=u;profile=null;myNgo=null;ngos=[];cases=[];pending=[];
+  if(u){
+    const F=fb.F,db=fb.db,col=n=>F.collection(db,n);
+    for(let i=0;i<5&&!profile;i++){const sn=await F.getDoc(F.doc(db,'users',u.uid));if(sn.exists())profile=sn.data();else await new Promise(r=>setTimeout(r,500))}
+    unsubs.push(F.onSnapshot(F.query(col('ngos'),F.where('verified','==',true)),sn=>{ngos=sn.docs.map(d=>({...d.data(),id:d.id}));refresh()}));
+    if(profile){
+      const r=profile.role;
+      const cq=r==='admin'?col('cases'):r==='ngo'?F.query(col('cases'),F.where('matched','array-contains',u.uid)):F.query(col('cases'),F.where('reporter','==',u.uid));
+      unsubs.push(F.onSnapshot(cq,sn=>{cases=mapCases(sn);refresh()}));
+      if(r==='ngo')unsubs.push(F.onSnapshot(F.doc(db,'ngos',u.uid),sn=>{myNgo=sn.exists()?sn.data():null;refresh()}));
+      if(r==='admin')unsubs.push(F.onSnapshot(F.query(col('ngos'),F.where('verified','==',false)),sn=>{pending=sn.docs.map(d=>({...d.data(),id:d.id}));refresh()}));
+    }
+  }
+  ui()}
+function ui(){
+  $('macct').hidden=!LIVE;$('mreset').hidden=LIVE;
+  $('macct').textContent=user?'Sign out'+(profile&&profile.name?' ('+profile.name+')':''):'Sign in';
+  document.querySelector('#nav [data-v=admin]').hidden=!(profile&&profile.role==='admin');
+  $('note').textContent=LIVE?'Live: reports go to verified NGOs and every update is shared in real time.':'Demo mode: the NGOs are placeholders and data stays in this browser. Add Firebase settings to share reports between phones.';
+  movePill();refresh()}
+
+/* accounts */
+$('ocats').innerHTML=CATS.map(c=>'<label><input type="checkbox" value="'+c+'"> '+c+'</label>').join('');
+function setMode(){$('at').textContent=signup?'Create account':'Sign in';$('as').textContent=signup?'Create account':'Sign in';
+  $('sup').hidden=!signup;$('asw').textContent=signup?'I already have an account':'Create an account';$('ngof').hidden=!(signup&&$('rl').value==='ngo')}
+function openAcct(msg){if(!LIVE)return;signup=false;setMode();$('am').textContent=msg||'';$('ae').textContent='';$('acct').showModal()}
+document.addEventListener('click',e=>{if(e.target.closest('[data-sign]'))openAcct()});
+$('asw').onclick=()=>{signup=!signup;setMode()};$('rl').onchange=setMode;$('ax').onclick=()=>$('acct').close();
+const friendly=x=>({'auth/invalid-credential':'The email or password is not correct.','auth/email-already-in-use':'That email already has an account. Sign in instead.','auth/weak-password':'Use a password of at least 6 characters.','auth/invalid-email':'Enter a valid email address.','auth/operation-not-allowed':'This sign-in method is not turned on yet.'}[x.code]||'Something went wrong. Please try again.');
+$('as').onclick=async()=>{const e=$('ae');e.textContent='';
+  const em=$('em').value.trim(),pw=$('pw').value;if(!em||pw.length<6){e.textContent='Enter your email and a password of at least 6 characters.';return}
+  try{
+    if(!signup)await fb.Au.signInWithEmailAndPassword(fb.auth,em,pw);
+    else{
+      const role=$('rl').value,on=$('on').value.trim(),name=$('nm').value.trim()||on,does=[...document.querySelectorAll('#ocats input:checked')].map(x=>x.value);
+      if(!name){e.textContent='Add your name.';return}
+      if(role==='ngo'&&(!on||!$('orn').value.trim()||!does.length)){e.textContent='Add your organisation name, registration number and at least one kind of help.';return}
+      const cr=await fb.Au.createUserWithEmailAndPassword(fb.auth,em,pw),F=fb.F;
+      await F.setDoc(F.doc(fb.db,'users',cr.user.uid),{role,name,createdAt:Date.now()});
+      if(role==='ngo')await F.setDoc(F.doc(fb.db,'ngos',cr.user.uid),{name:on,city:$('oc').value.trim(),regNo:$('orn').value.trim(),does,verified:false,createdAt:Date.now()})}
+    $('acct').close()}catch(x){e.textContent=friendly(x)}};
+$('ag').onclick=async()=>{try{const cr=await fb.Au.signInAnonymously(fb.auth);
+  await fb.F.setDoc(fb.F.doc(fb.db,'users',cr.user.uid),{role:'citizen',name:'Guest',createdAt:Date.now()});$('acct').close()}catch(x){$('ae').textContent=friendly(x)}};
+
+/* admin: verify NGOs */
+function renderAdmin(){const el=$('adminlist');
+  if(!(profile&&profile.role==='admin')){el.innerHTML='<div class="card empty">This page is for the Nesto team only.</div>';return}
+  el.innerHTML='<div class="card"><h3>Overview</h3><p class="hint">'+cases.length+' reports · '+cases.filter(c=>c.status===4&&!c.unable).length+' resolved · '+cases.filter(c=>c.unable).length+' unable to assist</p></div>'+
+  '<h3 style="margin:18px 0 10px">NGOs waiting for verification</h3>'+(pending.length?pending.map(n=>'<div class="card"><div class="ch"><h3>'+esc(n.name)+'</h3><span class="tag w">Pending</span></div><p class="hint">'+esc(n.city||'')+' · Registration: '+esc(n.regNo||'')+' · Provides: '+esc((n.does||[]).join(', '))+'</p><p class="hint">Check the registration documents before you verify.</p><div class="row" style="margin-top:12px"><button class="btn prog" data-n="'+n.id+'"><span class="bar"></span><span class="lbl">Verify NGO</span></button></div></div>').join(''):'<div class="card empty">No NGOs are waiting.</div>')}
+$('adminlist').addEventListener('click',e=>{const b=e.target.closest('button[data-n]');if(!b||b.classList.contains('running'))return;
+  const l=b.querySelector('.lbl');b.classList.add('running');l.textContent='Verifying';
+  setTimeout(async()=>{try{await fb.F.updateDoc(fb.F.doc(fb.db,'ngos',b.dataset.n),{verified:true});b.classList.add('fin');l.textContent='Verified'}catch(x){b.classList.remove('running');l.textContent='Try again'}},RM?0:900)});
+
+addEventListener('resize',movePill);
+(async()=>{
+  if(LIVE){try{await initFB()}catch(e){$('note').textContent='Could not connect to the Nesto server. Check your connection and reload.'}}
+  else{load();cases.forEach(c=>c.liked=(c.likes||[]).includes('demo'))}
+  show('report');ui();if(document.fonts)document.fonts.ready.then(movePill)})();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signedIn() { return request.auth != null; }
+    function isAdmin() { return signedIn() && get(/databases/$(db)/documents/users/$(request.auth.uid)).data.role == 'admin'; }
+    function verifiedNgo() { return signedIn() && get(/databases/$(db)/documents/ngos/$(request.auth.uid)).data.verified == true; }
+
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow create: if request.auth.uid == uid && request.resource.data.role in ['citizen', 'ngo'];
+      allow update, delete: if false;
+    }
+    match /ngos/{id} {
+      allow read: if signedIn();
+      allow create: if request.auth.uid == id && request.resource.data.verified == false;
+      allow update: if isAdmin();
+      allow delete: if false;
+    }
+    match /cases/{id} {
+      allow read: if signedIn() && (resource.data.reporter == request.auth.uid
+                      || request.auth.uid in resource.data.matched || isAdmin());
+      allow create: if signedIn() && request.resource.data.reporter == request.auth.uid
+                      && request.resource.data.status in [0, 1] && request.resource.data.ngoUid == null;
+      allow update: if signedIn() && (
+        (resource.data.reporter == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes']))
+        ||
+        (verifiedNgo() && request.auth.uid in resource.data.matched
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'ngo', 'ngoUid', 'declined', 'log', 'unable'])
+          && (resource.data.ngoUid == null || resource.data.ngoUid == request.auth.uid)));
+      allow delete: if false;
+    }
+  }
+}
